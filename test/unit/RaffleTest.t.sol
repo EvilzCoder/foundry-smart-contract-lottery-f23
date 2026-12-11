@@ -8,17 +8,16 @@ import {Raffle} from "../../src/Raffle.sol";
 import {HelperConfig} from "../../script/HelperConfig.s.sol";
 import {Vm} from "forge-std/Vm.sol";
 import {VRFCoordinatorV2_5Mock} from "@chainlink/contracts/src/v0.8/vrf/mocks/VRFCoordinatorV2_5Mock.sol";
-import {IVRFCoordinatorV2PlusInternal} from "@chainlink/contracts/src/v0.8/vrf/dev/interfaces/IVRFCoordinatorV2PlusInternal.sol";
+import {
+    IVRFCoordinatorV2PlusInternal
+} from "@chainlink/contracts/src/v0.8/vrf/dev/interfaces/IVRFCoordinatorV2PlusInternal.sol";
 
 interface IVRFCoordinatorV2_5Fork is IVRFCoordinatorV2PlusInternal {
     error NoCorrespondingRequest();
 
     function owner() external view returns (address);
 
-    function registerProvingKey(
-        uint256[2] calldata publicProvingKey,
-        uint64 maxGas
-    ) external;
+    function registerProvingKey(uint256[2] calldata publicProvingKey, uint64 maxGas) external;
 }
 
 contract RaffleTest is Test {
@@ -44,15 +43,8 @@ contract RaffleTest is Test {
         DeployRaffle deployer = DeployRaffle(scriptAddress);
         (raffle, helperConfig) = deployer.run();
 
-        (
-            entranceFee,
-            interval,
-            vrfCoordinator,
-            keyHash,
-            subscriptionId,
-            callbackGasLimit,
-            deployerKey
-        ) = helperConfig.activeNetworkConfig();
+        (entranceFee, interval, vrfCoordinator, keyHash, subscriptionId, callbackGasLimit, deployerKey) =
+            helperConfig.activeNetworkConfig();
         vm.deal(PLAYER, STARTING_USER_BALANCE);
     }
 
@@ -99,7 +91,7 @@ contract RaffleTest is Test {
     function testCheckUpkeepReturnsFalseIfItHasNoBalance() public {
         vm.warp(block.timestamp + interval + 1);
         vm.roll(block.number + 1);
-        (bool upkeepNeeded, ) = raffle.checkUpkeep("");
+        (bool upkeepNeeded,) = raffle.checkUpkeep("");
         assert(!upkeepNeeded);
     }
 
@@ -109,7 +101,7 @@ contract RaffleTest is Test {
         vm.prank(PLAYER);
         raffle.enterRaffle{value: entranceFee}();
         raffle.performUpkeep("");
-        (bool upkeepNeeded, ) = raffle.checkUpkeep("");
+        (bool upkeepNeeded,) = raffle.checkUpkeep("");
         assert(!upkeepNeeded);
     }
 
@@ -118,20 +110,13 @@ contract RaffleTest is Test {
         vm.roll(block.number + 1);
         vm.prank(PLAYER);
         raffle.enterRaffle{value: entranceFee}();
-        (bool upkeepNeeded, ) = raffle.checkUpkeep("");
+        (bool upkeepNeeded,) = raffle.checkUpkeep("");
         assert(upkeepNeeded);
         raffle.performUpkeep("");
     }
 
     function testPerformUpkeepRevertsIfCheckUpkeepIsFalse() public {
-        vm.expectRevert(
-            abi.encodeWithSelector(
-                Raffle.Raffle__UpkeepNotNeeded.selector,
-                address(raffle).balance,
-                0,
-                0
-            )
-        );
+        vm.expectRevert(abi.encodeWithSelector(Raffle.Raffle__UpkeepNotNeeded.selector, address(raffle).balance, 0, 0));
         raffle.performUpkeep("");
     }
 
@@ -143,10 +128,7 @@ contract RaffleTest is Test {
         _;
     }
 
-    function testPerformUpkeepUpdatesRaffleStateAndEmitsRequestId()
-        public
-        raffleEnteredAndTimePassed
-    {
+    function testPerformUpkeepUpdatesRaffleStateAndEmitsRequestId() public raffleEnteredAndTimePassed {
         vm.recordLogs();
         raffle.performUpkeep("");
         Vm.Log[] memory entries = vm.getRecordedLogs();
@@ -156,24 +138,17 @@ contract RaffleTest is Test {
         assert(raffleState == Raffle.RaffleState.PENDING);
     }
 
-    function testFulfillRandomWordsCanOnlyBeCalledAfterPerformUpkeep(
-        uint256 randomRequestId
-    ) public raffleEnteredAndTimePassed {
+    function testFulfillRandomWordsCanOnlyBeCalledAfterPerformUpkeep(uint256 randomRequestId)
+        public
+        raffleEnteredAndTimePassed
+    {
         if (block.chainid == 31337) {
             vm.expectRevert(VRFCoordinatorV2_5Mock.InvalidRequest.selector);
-            VRFCoordinatorV2_5Mock(vrfCoordinator).fulfillRandomWords(
-                randomRequestId,
-                address(raffle)
-            );
+            VRFCoordinatorV2_5Mock(vrfCoordinator).fulfillRandomWords(randomRequestId, address(raffle));
         } else {
-            IVRFCoordinatorV2_5Fork coordinator = IVRFCoordinatorV2_5Fork(
-                vrfCoordinator
-            );
+            IVRFCoordinatorV2_5Fork coordinator = IVRFCoordinatorV2_5Fork(vrfCoordinator);
             Vm.Wallet memory oracle = vm.createWallet("fork-test-oracle");
-            uint256[2] memory publicKey = [
-                oracle.publicKeyX,
-                oracle.publicKeyY
-            ];
+            uint256[2] memory publicKey = [oracle.publicKeyX, oracle.publicKeyY];
 
             vm.prank(coordinator.owner());
             coordinator.registerProvingKey(publicKey, 500 gwei);
@@ -183,25 +158,16 @@ contract RaffleTest is Test {
             proof.seed = randomRequestId;
             IVRFCoordinatorV2PlusInternal.RequestCommitment memory commitment;
 
-            vm.expectRevert(
-                IVRFCoordinatorV2_5Fork.NoCorrespondingRequest.selector
-            );
+            vm.expectRevert(IVRFCoordinatorV2_5Fork.NoCorrespondingRequest.selector);
             coordinator.fulfillRandomWords(proof, commitment, false);
         }
     }
 
-    function testFulfillRandomWordsPicksAWinnerResetsAndSendsMoney()
-        public
-        raffleEnteredAndTimePassed
-    {
+    function testFulfillRandomWordsPicksAWinnerResetsAndSendsMoney() public raffleEnteredAndTimePassed {
         uint256 additionalEntrants = 5;
         uint256 startingIndex = 1;
 
-        for (
-            uint256 i = startingIndex;
-            i < startingIndex + additionalEntrants;
-            i++
-        ) {
+        for (uint256 i = startingIndex; i < startingIndex + additionalEntrants; i++) {
             address player = makeAddr(vm.toString(i));
             hoax(player, STARTING_USER_BALANCE);
             raffle.enterRaffle{value: entranceFee}();
@@ -221,15 +187,10 @@ contract RaffleTest is Test {
         randomWords[0] = 7; // 7 % 6 players selects player 1.
         if (block.chainid == 31337) {
             VRFCoordinatorV2_5Mock(vrfCoordinator)
-                .fulfillRandomWordsWithOverride(
-                    uint256(requestId),
-                    address(raffle),
-                    randomWords
-                );
+                .fulfillRandomWordsWithOverride(uint256(requestId), address(raffle), randomWords);
         } else {
             assertTrue(
-                IVRFCoordinatorV2PlusInternal(vrfCoordinator)
-                    .s_requestCommitments(uint256(requestId)) != bytes32(0)
+                IVRFCoordinatorV2PlusInternal(vrfCoordinator).s_requestCommitments(uint256(requestId)) != bytes32(0)
             );
             // Simulate the callback after a real forked request. This checks
             // raffle behavior, not VRF proof verification or coordinator billing.

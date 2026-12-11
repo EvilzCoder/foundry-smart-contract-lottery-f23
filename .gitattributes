@@ -1,0 +1,2 @@
+# Keep Solidity formatting identical on Windows and Linux CI.
+*.sol text eol=lf

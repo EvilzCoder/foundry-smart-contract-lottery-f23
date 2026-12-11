@@ -91,9 +91,10 @@ contract SepoliaDeploymentTest is Test {
 
     function testDeployAutomaticallyCreatesSubscriptionAndTransfersRaffleOwnership() external {
         DeployRaffle script = deployScript(0);
-        (Raffle raffle, ) = script.run();
+        (Raffle raffle,) = script.run();
         RaffleSetup setup = script.raffleSetup();
-        (uint96 balance, , , address owner, address[] memory consumers) = coordinator.getSubscription(setup.subscriptionId());
+        (uint96 balance,,, address owner, address[] memory consumers) =
+            coordinator.getSubscription(setup.subscriptionId());
         assertEq(balance, 0.25 ether);
         assertEq(owner, address(setup));
         assertEq(setup.owner(), deployer);
@@ -107,8 +108,8 @@ contract SepoliaDeploymentTest is Test {
 
     function testDeployFundsConfirmedSubscriptionAndAddsConsumer() external {
         uint256 subId = createSubscription(deployer);
-        (Raffle raffle, ) = deployScript(subId).run();
-        (uint96 balance, , , address owner, address[] memory consumers) = coordinator.getSubscription(subId);
+        (Raffle raffle,) = deployScript(subId).run();
+        (uint96 balance,,, address owner, address[] memory consumers) = coordinator.getSubscription(subId);
         assertEq(balance, 0.25 ether);
         assertEq(owner, deployer);
         assertEq(consumers.length, 1);
@@ -120,7 +121,7 @@ contract SepoliaDeploymentTest is Test {
         uint256 subId = createSubscription(deployer);
         coordinator.fundSubscription(subId, 0.1 ether);
         new FundSubscription().fundSubscriptionIfNeeded(COORDINATOR, subId, TEST_KEY);
-        (uint96 balance, , , , ) = coordinator.getSubscription(subId);
+        (uint96 balance,,,,) = coordinator.getSubscription(subId);
         assertEq(balance, 0.25 ether);
         assertEq(link.balanceOf(deployer), 0.85 ether);
     }
@@ -145,12 +146,12 @@ contract SepoliaDeploymentTest is Test {
         SepoliaDeployFixture script = deployScript(0);
         (Raffle raffle, HelperConfig config) = script.run();
         uint256[] memory ids = coordinator.getActiveSubscriptionIds(0, 1);
-        (uint96 balance, , , address owner, address[] memory consumers) = coordinator.getSubscription(ids[0]);
+        (uint96 balance,,, address owner, address[] memory consumers) = coordinator.getSubscription(ids[0]);
         assertEq(balance, 0.25 ether);
         assertEq(owner, address(script.raffleSetup()));
         assertEq(consumers[0], address(raffle));
         // Only on-chain getters and mined events are authoritative for the new ID.
-        (, , , , uint256 configuredId, , ) = config.activeNetworkConfig();
+        (,,,, uint256 configuredId,,) = config.activeNetworkConfig();
         assertEq(configuredId, 0);
     }
 }

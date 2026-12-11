@@ -28,16 +28,15 @@ contract HelperConfig is Script {
     }
 
     function getSepoliaConfig() public view returns (NetworkConfig memory) {
-        return
-            NetworkConfig({
-                entranceFee: 0.01 ether,
-                interval: 180,
-                vrfCoordinator: 0x9DdfaCa8183c41ad55329BdeeD9F6A8d53168B1B,
-                keyHash: 0x787d74caea10b2b357790d5b5247c2f63d1d91572a9846f780606e4d953677ae,
-                subscriptionId: vm.envOr("VRF_SUBSCRIPTION_ID", uint256(0)),
-                callbackGasLimit: 500000,
-                deployerKey: vm.envUint("PRIVATE_KEY")
-            });
+        return NetworkConfig({
+            entranceFee: 0.01 ether,
+            interval: 180,
+            vrfCoordinator: 0x9DdfaCa8183c41ad55329BdeeD9F6A8d53168B1B,
+            keyHash: 0x787d74caea10b2b357790d5b5247c2f63d1d91572a9846f780606e4d953677ae,
+            subscriptionId: vm.envOr("VRF_SUBSCRIPTION_ID", uint256(0)),
+            callbackGasLimit: 500000,
+            deployerKey: vm.envUint("PRIVATE_KEY")
+        });
     }
 
     function getOrCreateAnvilConfig() public returns (NetworkConfig memory) {
@@ -47,11 +46,7 @@ contract HelperConfig is Script {
 
         vm.startBroadcast();
 
-        VRFCoordinatorV2_5Mock vrfCoordinatorMock = new VRFCoordinatorV2_5Mock(
-            0.1 ether,
-            1e9,
-            4e15
-        );
+        VRFCoordinatorV2_5Mock vrfCoordinatorMock = new VRFCoordinatorV2_5Mock(0.1 ether, 1e9, 4e15);
 
         vm.stopBroadcast();
 

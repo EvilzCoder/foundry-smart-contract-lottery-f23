@@ -33,7 +33,8 @@ contract RaffleSetupTest is Test {
 
     function testCreatesFundedSubscriptionAndRaffleWithCorrectOwners() external {
         Raffle raffle = createRaffle();
-        (uint96 balance, , , address owner, address[] memory consumers) = coordinator.getSubscription(setup.subscriptionId());
+        (uint96 balance,,, address owner, address[] memory consumers) =
+            coordinator.getSubscription(setup.subscriptionId());
         assertEq(balance, FUND_AMOUNT);
         assertEq(owner, address(setup));
         assertEq(consumers[0], address(raffle));
@@ -97,7 +98,7 @@ contract RaffleSetupTest is Test {
         setup.addConsumer(outsider);
         setup.removeConsumer(outsider);
         vm.stopPrank();
-        (uint96 balance, , , , address[] memory consumers) = coordinator.getSubscription(setup.subscriptionId());
+        (uint96 balance,,,, address[] memory consumers) = coordinator.getSubscription(setup.subscriptionId());
         assertEq(balance, 0.35 ether);
         assertEq(consumers.length, 1);
     }
@@ -127,7 +128,7 @@ contract RaffleSetupTest is Test {
         setup.requestSubscriptionOwnerTransfer(admin);
         vm.prank(admin);
         coordinator.acceptSubscriptionOwnerTransfer(subId);
-        (, , , address owner, ) = coordinator.getSubscription(subId);
+        (,,, address owner,) = coordinator.getSubscription(subId);
         assertEq(owner, admin);
     }
 

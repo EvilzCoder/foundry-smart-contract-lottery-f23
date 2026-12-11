@@ -17,11 +17,7 @@ contract RaffleSetup is ConfirmedOwner {
 
     event RaffleCreated(address indexed raffle, uint256 indexed subscriptionId);
 
-    constructor(
-        address vrfCoordinator,
-        address linkToken,
-        address admin
-    ) ConfirmedOwner(admin) {
+    constructor(address vrfCoordinator, address linkToken, address admin) ConfirmedOwner(admin) {
         require(vrfCoordinator.code.length > 0, "Invalid coordinator");
         require(linkToken.code.length > 0, "Invalid LINK token");
         coordinator = IVRFCoordinatorV2Plus(vrfCoordinator);
@@ -41,35 +37,23 @@ contract RaffleSetup is ConfirmedOwner {
         // This ID is consumed inside this same on-chain transaction.
         subscriptionId = coordinator.createSubscription();
         _fundSubscription(fundAmount);
-        createdRaffle = new Raffle(
-            entranceFee,
-            interval,
-            address(coordinator),
-            keyHash,
-            subscriptionId,
-            callbackGasLimit
-        );
+        createdRaffle =
+            new Raffle(entranceFee, interval, address(coordinator), keyHash, subscriptionId, callbackGasLimit);
         raffle = createdRaffle;
         coordinator.addConsumer(subscriptionId, address(createdRaffle));
         createdRaffle.transferOwnership(owner());
         emit RaffleCreated(address(createdRaffle), subscriptionId);
     }
 
-    function fundSubscription(
-        uint256 amount
-    ) external onlyOwner activeSubscription {
+    function fundSubscription(uint256 amount) external onlyOwner activeSubscription {
         _fundSubscription(amount);
     }
 
-    function addConsumer(
-        address consumer
-    ) external onlyOwner activeSubscription {
+    function addConsumer(address consumer) external onlyOwner activeSubscription {
         coordinator.addConsumer(subscriptionId, consumer);
     }
 
-    function removeConsumer(
-        address consumer
-    ) external onlyOwner activeSubscription {
+    function removeConsumer(address consumer) external onlyOwner activeSubscription {
         coordinator.removeConsumer(subscriptionId, consumer);
     }
 
@@ -80,35 +64,20 @@ contract RaffleSetup is ConfirmedOwner {
     }
 
     /// @notice The new owner must accept on the coordinator using subscriptionId().
-    function requestSubscriptionOwnerTransfer(
-        address newOwner
-    ) external onlyOwner activeSubscription {
+    function requestSubscriptionOwnerTransfer(address newOwner) external onlyOwner activeSubscription {
         require(newOwner != address(0), "Invalid new owner");
         coordinator.requestSubscriptionOwnerTransfer(subscriptionId, newOwner);
     }
 
     /// @notice Recover LINK accidentally transferred directly to this setup contract.
     function recoverLink() external onlyOwner {
-        require(
-            link.transfer(owner(), link.balanceOf(address(this))),
-            "LINK recovery failed"
-        );
+        require(link.transfer(owner(), link.balanceOf(address(this))), "LINK recovery failed");
     }
 
     function _fundSubscription(uint256 amount) private {
         require(amount > 0, "Funding must be positive");
-        require(
-            link.transferFrom(owner(), address(this), amount),
-            "LINK transfer failed"
-        );
-        require(
-            link.transferAndCall(
-                address(coordinator),
-                amount,
-                abi.encode(subscriptionId)
-            ),
-            "LINK funding failed"
-        );
+        require(link.transferFrom(owner(), address(this), amount), "LINK transfer failed");
+        require(link.transferAndCall(address(coordinator), amount, abi.encode(subscriptionId)), "LINK funding failed");
     }
 
     modifier activeSubscription() {

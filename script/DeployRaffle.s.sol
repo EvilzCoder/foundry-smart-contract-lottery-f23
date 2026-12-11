@@ -44,48 +44,24 @@ contract DeployRaffle is Script {
         ) = helperConfig.activeNetworkConfig();
 
         if (block.chainid == 11155111 && subscriptionId == 0) {
-            Raffle newRaffle = deployWithSetup(
-                entranceFee, interval, vrfCoordinator, keyHash, callbackGasLimit, deployerKey
-            );
+            Raffle newRaffle =
+                deployWithSetup(entranceFee, interval, vrfCoordinator, keyHash, callbackGasLimit, deployerKey);
             return (newRaffle, helperConfig);
         }
 
         if (subscriptionId == 0) {
-            subscriptionId = new CreateSubscription().createSubscription(
-                vrfCoordinator,
-                deployerKey
-            );
+            subscriptionId = new CreateSubscription().createSubscription(vrfCoordinator, deployerKey);
 
-            getFundSubscription().fundSubscription(
-                vrfCoordinator,
-                subscriptionId,
-                deployerKey
-            );
+            getFundSubscription().fundSubscription(vrfCoordinator, subscriptionId, deployerKey);
         } else if (block.chainid == 11155111) {
-            getFundSubscription().fundSubscriptionIfNeeded(
-                vrfCoordinator,
-                subscriptionId,
-                deployerKey
-            );
+            getFundSubscription().fundSubscriptionIfNeeded(vrfCoordinator, subscriptionId, deployerKey);
         }
 
         vm.startBroadcast(deployerKey);
-        Raffle raffle = new Raffle(
-            entranceFee,
-            interval,
-            vrfCoordinator,
-            keyHash,
-            subscriptionId,
-            callbackGasLimit
-        );
+        Raffle raffle = new Raffle(entranceFee, interval, vrfCoordinator, keyHash, subscriptionId, callbackGasLimit);
         vm.stopBroadcast();
 
-        getAddConsumer().addConsumer(
-            vrfCoordinator,
-            subscriptionId,
-            address(raffle),
-            deployerKey
-        );
+        getAddConsumer().addConsumer(vrfCoordinator, subscriptionId, address(raffle), deployerKey);
         console.log("Raffle address:", address(raffle));
         console.log("VRF subscription ID:", subscriptionId);
         return (raffle, helperConfig);
