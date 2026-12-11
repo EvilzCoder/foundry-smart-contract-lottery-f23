@@ -1,0 +1,16 @@
+[profile.default]
+src = "src"
+out = "out"
+libs = ["lib"]
+# Sepolia activated Glamsterdam (Amsterdam EVM) on 2026-10-06.
+# Solc 0.8.37 requires experimental mode for this EVM target.
+evm_version = "amsterdam"
+experimental = true
+
+remappings = [
+    "@chainlink/contracts/=lib/chainlink-evm/contracts/",
+    "@openzeppelin/contracts@4.9.6/=lib/openzeppelin-contracts-4.9.6/contracts/",
+]
+
+[rpc_endpoints]
+sepolia = "${SEPOLIA_RPC_URL}"

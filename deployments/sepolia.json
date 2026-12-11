@@ -1,0 +1,72 @@
+{
+  "network": "Ethereum Sepolia",
+  "chainId": 11155111,
+  "verifiedAtUtc": "2026-12-11T16:43:35.5052655Z",
+  "wallet": "0x409CE7C0eAC24c8C4DCB9a5DeEEeE8f454602897",
+  "raffle": "0x57AF0CdBa54DD6C8C78434eDb93592F2D6D0567B",
+  "setup": "0x7020031434ac64075020C5527C8204989892b260",
+  "vrfCoordinator": "0x9DdfaCa8183c41ad55329BdeeD9F6A8d53168B1B",
+  "linkToken": "0x779877A7B0D9E8603169DdbD7836e478b4624789",
+  "subscriptionId": "35843655861631684216759482670320880107663179212210224908414597555199898329734",
+  "subscriptionOwner": "0x7020031434ac64075020c5527c8204989892b260",
+  "raffleOwner": "0x409CE7C0eAC24c8C4DCB9a5DeEEeE8f454602897",
+  "setupOwner": "0x409CE7C0eAC24c8C4DCB9a5DeEEeE8f454602897",
+  "subscriptionBalanceLink": "0.25",
+  "consumers": [
+    "0x57af0cdba54dd6c8c78434edb93592f2d6d0567b"
+  ],
+  "raffleState": 0,
+  "walletBalanceEth": "0.00483844283409878",
+  "walletBalanceLink": "24.75",
+  "deploymentFeeEth": "0.000000481335483681",
+  "evmVersion": "amsterdam",
+  "solcExperimental": true,
+  "automationRegistered": false,
+  "transactions": [
+    {
+      "blockNumber": "12316784",
+      "status": "success",
+      "action": "deploySetup",
+      "feeWei": "302819622347",
+      "hash": "0xb7049a069f5498d0630d69bb2b2bbd61ed48d85ed81c364f866da26751095677",
+      "gasUsed": "26962837"
+    },
+    {
+      "blockNumber": "12316785",
+      "status": "success",
+      "action": "approveLink",
+      "feeWei": "1475031051",
+      "hash": "0x6c50d87741a117b5417c97f15ea97f8c776d47516efd6126e212839f86875fd9",
+      "gasUsed": "128141"
+    },
+    {
+      "blockNumber": "12316786",
+      "status": "success",
+      "action": "createFundAndRegisterRaffle",
+      "feeWei": "176645121383",
+      "hash": "0x30f6535281eb9373bd5af149bb399e937e97dcf9412f39d93d928334c697df80",
+      "gasUsed": "14374247"
+    },
+    {
+      "blockNumber": "12316787",
+      "status": "success",
+      "action": "acceptRaffleOwnership",
+      "feeWei": "395708900",
+      "hash": "0x5f4f9a49200a0e9abb6f621c50d855617a4d2a987f3dcb474cd3b83dc35402f1",
+      "gasUsed": "33365"
+    }
+  ],
+  "priorFailedAttempt": {
+    "gasUsed": "4942606",
+    "status": "reverted",
+    "reason": "Osaka simulation underestimated Amsterdam state-creation gas",
+    "feeWei": "27540200632",
+    "hash": "0x403df390f21b7468925c8d43219a5775d63811f4cadf4aa5811fe861b42cc4c7",
+    "linkSpent": "0",
+    "contractsCreated": false
+  },
+  "explorer": {
+    "raffle": "https://sepolia.etherscan.io/address/0x57AF0CdBa54DD6C8C78434eDb93592F2D6D0567B",
+    "setup": "https://sepolia.etherscan.io/address/0x7020031434ac64075020C5527C8204989892b260"
+  }
+}
